@@ -88,12 +88,12 @@ External specification checking is not invoked by `lake build` and must be run s
 - **`[GNNW2024]`** P. Gupta, N. Ndiaye, S. Norin, and L. Wei, *Optimizing the CGMS upper bound on Ramsey numbers*, `arXiv:2407.19026` (2024).
 - **`[CFW2026]`** G. Chen, Q. Fan, and C. Wang, *A new upper bound for diagonal Ramsey numbers $R(n, n)$*, `arXiv:2612.04894v1` (2026).
 - **`[Gu2026]`** Q. (Alex) Gu, *Diagonal Ramsey numbers: an upper bound of $3.4271^k$ and a logarithmic second-order term in the lower bound*, Zenodo v5 (2026), `doi:10.5281/zenodo.25218092` (companion repository `FireflySentinel`, commit `30cf991dcd247924f1c3b4f7d0eb8bae53999f50`, `diagonal-ramsey/paper`; full URL in `formalization.yaml` and `../THIRD_PARTY_NOTICES.md`).
-- **`[Kaw2026-17a]`** R. R. Kawane, *Independent clean-room zero-float replay of the `[Gu2026]` diagonal Ramsey upper bound* (`mrsoarer-rgb/optimization-constants-replays`, commit `06cf8e137608086f6bec1314662759cbb8b6d1f5`, `c17a-gu2026`).
+- **`[Kaw2026-17a]`** R. R. Kawane, independent zero-float replay of the `[Gu2026]` diagonal Ramsey upper bound (`mrsoarer-rgb/optimization-constants-replays`, commit `06cf8e137608086f6bec1314662759cbb8b6d1f5`, `c17a-gu2026`).
 - **`[NW2026-17a]`** D. Wright, *An off-diagonal refinement for the exponential growth of diagonal Ramsey numbers* (`d3lefts/d3lefts`, commit `92fdb3f0766bfac557cb583f8125dd9181d4cc04`, `research/optimization-constants/2026-12-16/17a`).
 
 ## AI Assistance
 
-Prepared with AI assistance (offline parameter search, certificate generation, and Lean 4 formalization).
+Prepared with AI assistance.
 
 ## License
 
