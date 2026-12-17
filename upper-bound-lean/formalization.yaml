@@ -7,16 +7,18 @@ project:
     Formal proof in Lean 4.36.0 that for all sufficiently large k and every
     n >= (341783 / 100000)^k, every simple graph G on Fin n or its complement
     contains a clique of size k, establishing C_17 <= 341783 / 100000 = 3.41783
-    for teorth/optimizationproblems constant 17a (limsup interpretation). The
-    bound and modified recursion are new to this work, lowering the starred
-    candidate [NW2026-17a] (exp(1230936335241469 / 10^15) approx. 3.424434454...)
-    by more than 0.00660, [Gu2026] (< 3.4270852*) by more than 0.00925, and the
-    unstarred bound [GNNW2024] (4 * exp(-0.14 / e) approx. 3.7992027396...) by
-    more than 0.38137. Adapts the two-set score recursion of [Gu2026] (building
-    on [CFW2026]) with a shared extended diagonal table, two outer tables, 16
-    split-derived inner tangents, and color-swapped transposes; all 365,119
-    weight-increase steps and 16 split covers are checked inside the Lean kernel
-    using 2^50-scaled integer interval arithmetic.
+    for teorth/optimizationproblems constant 17a (limsup interpretation).
+    Relative to constants/17a.md (snapshot ee10951baedb, 2026-12-17), this bound
+    lowers the starred candidate [NW2026-17a] (exp(1230936335241469 / 10^15)
+    approx. 3.424434454...) by more than 0.00660, [Gu2026] (< 3.4270852*) by
+    more than 0.00925, and the unstarred bound [GNNW2024] (4 * exp(-0.14 / e)
+    approx. 3.7992027396...) by more than 0.38137 (no claim of broader novelty
+    beyond the listed catalog entries is made). Adapts the two-set score
+    recursion of [Gu2026] (building on [CFW2026]) with a shared extended
+    diagonal table, two outer tables, 16 split-derived inner tangents, and
+    color-swapped transposes; all 365,119 weight-increase steps and 16 split
+    covers are checked inside the Lean kernel using 2^50-scaled integer interval
+    arithmetic.
   authors:
     - "G. Du"
   license: "MIT"
