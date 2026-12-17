@@ -4,21 +4,19 @@ version: "v0.4"
 project:
   name: "Diagonal Ramsey Upper Bound C_17 <= 341783 / 100000"
   description: >-
-    Lean 4.36.0 + Mathlib formalization proving that for all sufficiently large k and
-    every n >= (341783 / 100000)^k, every simple graph G on Fin n or its complement Gᶜ
+    Formal proof in Lean 4.36.0 that for all sufficiently large k and every
+    n >= (341783 / 100000)^k, every simple graph G on Fin n or its complement
     contains a clique of size k, establishing C_17 <= 341783 / 100000 = 3.41783
-    (teorth/optimizationproblems constant 17a). This improves the previously recorded
-    starred upper bound exp(1230936335241469 / 10^15) (approx. 3.42443445427833...) by more
-    than 0.00660 and the previously recorded unstarred bound 4 * exp(-0.14 / e) =
-    3.7992027396... by more than 0.38137. Adapts the two-set score recursion and
-    weight-increase step of Gu (2026) with a single extended diagonal table on
-    [0.34, 0.585], two outer peeling tangents, sixteen split-derived supporting
-    tangents together with their color-swapped transposes, cubic initial-threshold
-    and slope schedules, and a power-clustered grid. All 365,119 weight-increase
-    steps and 16 split certificates are checked inside the Lean 4.36.0 kernel using
-    arbitrary-precision integer interval arithmetic at scale 2^50 (CORDIC reduction
-    and atanh series for logarithms, with no sorry, no native_decide, and no custom
-    axioms).
+    for teorth/optimizationproblems constant 17a (limsup interpretation). The
+    bound and modified recursion are new to this work, lowering the starred
+    candidate [NW2026-17a] (exp(1230936335241469 / 10^15) approx. 3.424434454...)
+    by more than 0.00660, [Gu2026] (< 3.4270852*) by more than 0.00925, and the
+    unstarred bound [GNNW2024] (4 * exp(-0.14 / e) approx. 3.7992027396...) by
+    more than 0.38137. Adapts the two-set score recursion of [Gu2026] (building
+    on [CFW2026]) with a shared extended diagonal table, two outer tables, 16
+    split-derived inner tangents, and color-swapped transposes; all 365,119
+    weight-increase steps and 16 split covers are checked inside the Lean kernel
+    using 2^50-scaled integer interval arithmetic.
   authors:
     - "G. Du"
   license: "MIT"
@@ -37,40 +35,59 @@ sources:
     authors:
       - "Qiyuan (Alex) Gu"
     id: "doi:10.5281/zenodo.25218092"
-    type: "preprint"
+    type: "paper"
     location: "https://github.com/FireflySentinel/optimization-constants-llm-experiment/tree/30cf991dcd247924f1c3b4f7d0eb8bae53999f50/diagonal-ramsey/paper"
     relationship: "adapts"
     note: >-
-      Reuses the two-set score potential, extremal-pair weight bounds, local scalar
-      inequality, and weight-increase recursion (Zenodo v5, 2026; MIT-licensed
-      companion repository). This work adds a single shared extended diagonal table
-      on [0.34, 0.585] feeding sixteen supporting tangents via split certificates,
-      color-swapped transpose tangents in the outer recursion, a two-tangent outer
-      envelope with cubic threshold and slope schedules on a power-clustered grid,
-      and a Lean 4.36.0 + Mathlib formalization checking both the analytic lemmas
-      and the numerical recursion inside the kernel.
+      [Gu2026] (Zenodo v5, 2026; companion repo under MIT License, Copyright (c)
+      2026 FireflySentinel, containing paper and Python checker with no Lean
+      files). Reuses the two-set score potential, extremal-pair weight bounds,
+      local scalar inequality, and weight-increase recursion; gives
+      exp(615855045157931 / 500000000000000) < 3.4270852*.
     author_endorsement: "not-contacted"
   - title: "A new upper bound for diagonal Ramsey numbers R(n,n)"
     authors:
-      - "G. Chen"
-      - "Q. Fan"
-      - "C. Wang"
+      - "Guantao Chen"
+      - "Qiong Fan"
+      - "Chunxiang Wang"
     id: "arXiv:2612.04894v1"
-    type: "preprint"
-    relationship: "other"
-    note: >-
-      Introduces the two-set score potential used in Gu (2026) and adapted here.
+    type: "paper"
+    location: "https://arxiv.org/abs/2612.04894v1"
+    relationship: "background"
+    note: "[CFW2026]. Introduces the two-set score potential used in [Gu2026] and adapted here (proves 3.4451)."
+    author_endorsement: "not-contacted"
+  - title: "An exponential improvement for diagonal Ramsey"
+    authors:
+      - "M. Campos"
+      - "S. Griffiths"
+      - "R. Morris"
+      - "J. Sahasrabudhe"
+    id: "arXiv:2303.09521"
+    type: "paper"
+    location: "https://arxiv.org/abs/2303.09521"
+    relationship: "background"
+    note: "[CGMS2023]. Proves the unstarred bound 4 - 2^(-7) = 3.9921875."
+    author_endorsement: "not-contacted"
+  - title: "Optimizing the CGMS upper bound on Ramsey numbers"
+    authors:
+      - "P. Gupta"
+      - "N. Ndiaye"
+      - "S. Norin"
+      - "L. Wei"
+    id: "arXiv:2407.19026"
+    type: "paper"
+    location: "https://arxiv.org/abs/2407.19026"
+    relationship: "background"
+    note: "[GNNW2024]. Recorded unstarred upper bound 4 * exp(-0.14 / e) = 3.7992027396..."
     author_endorsement: "not-contacted"
   - title: "An off-diagonal refinement for the exponential growth of diagonal Ramsey numbers"
     authors:
       - "D. Wright"
     id: "https://github.com/d3lefts/d3lefts/tree/92fdb3f0766bfac557cb583f8125dd9181d4cc04/research/optimization-constants/2026-12-16/17a"
     type: "other"
-    relationship: "other"
-    note: >-
-      Prior upper bound exp(1230936335241469 / 10^15) (approx. 3.42443445427833...) recorded
-      with an asterisk indicating limited independent verification under the table
-      convention (this formalization is likewise unreviewed).
+    location: "https://github.com/d3lefts/d3lefts/tree/92fdb3f0766bfac557cb583f8125dd9181d4cc04/research/optimization-constants/2026-12-16/17a"
+    relationship: "background"
+    note: "[NW2026-17a]. Prior starred upper bound exp(1230936335241469 / 10^15) approx. 3.42443445427833... < 3.424434455*."
     author_endorsement: "not-contacted"
   - title: "Optimization Problems: Constant 17a (Exponential growth constant for diagonal Ramsey numbers)"
     contributors:
@@ -82,19 +99,16 @@ sources:
         role: "maintainer"
     id: "https://teorth.github.io/optimizationproblems/constants/17a.html"
     type: "other"
-    location: "https://github.com/teorth/optimizationproblems/blob/main/constants/17a.md"
-    relationship: "other"
-    note: >-
-      Problem registry tracking upper and lower bounds on C_17.
+    location: "https://github.com/teorth/optimizationproblems/blob/ee10951baedb2da9f85d15f61d7bbe2d5c6072c8/constants/17a.md"
+    relationship: "background"
+    note: "Catalog page for constant 17a (snapshot ee10951baedb, 2026-12-17); interprets upper bounds as bounding limsup R(k)^(1/k)."
 
 status:
   scope: >-
-    Formalizes the asymptotic diagonal Ramsey inequality
-    C17aRamsey.diagonal_ramsey_upper_bound in Lean 4.36.0 + Mathlib, proving both
-    the graph-theoretic and analytic reduction (C17a.Local, C17a.Score, C17a.Weights,
-    C17a.Step, C17a.LocalStep, C17a.Chain) and the in-kernel 2^50-scaled numerical
-    certificate check (C17a.LogArith, C17a.Verifier, C17a.CertBridge, C17a.Data,
-    and certificate shards C17a.Cert_00 through C17a.Cert_11).
+    Includes the graph-theoretic reduction, analytic estimates, and in-kernel
+    2^50-scaled numerical certificate verification (Solution.lean and 22 C17a.*
+    modules). Counts exclude the isolated Comparator placeholder sorry in
+    Challenge.lean.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -114,21 +128,23 @@ status:
 automation:
   methods:
     - method: "agent"
-      cost:
-        wall_time: "not tracked"
-        spend_usd: "not tracked"
-        hardware: "not tracked"
-      prompting_notes: "Offline parameter optimization, certificate generation, and Lean 4 formalization and tactic proof assistance."
-  spend_usd: "not tracked"
+      prompting_notes: >-
+        Offline parameter optimization and certificate generation produced the
+        1,568 table rows, tangent lines, 16 split covers, and 365,119 step hints
+        (generation scripts not included). AI-assisted formalization and tactic
+        synthesis authored the Lean 4.36.0 proof from scratch; soundness lemmas
+        are proved in this project's C17a modules using Mathlib, and all
+        numerical certificate checks run inside Lean via decide +kernel.
 
 fidelity:
   divergences: >-
-    States the asymptotic finite-graph inequality directly in Challenge.lean using
-    Mathlib SimpleGraph.CliqueFree without custom definitions: there exists N such
-    that for all k >= N and n >= (341783 / 100000)^k, no simple graph G on Fin n has
-    both G.CliqueFree k and Gᶜ.CliqueFree k. This immediately yields
-    limsup_{k -> infinity} R(k)^(1/k) <= 341783 / 100000. The constant N is
-    non-effective (proved via asymptotic Filter.atTop bounds).
+    The Lean statement in Challenge.lean gives the eventual finite-graph
+    inequality directly using Mathlib SimpleGraph.CliqueFree (no custom
+    definitions). R(k, k), C_17, and limsup_{k -> infty} R(k, k)^(1/k) are not
+    defined in Lean; the corollary limsup_{k -> infty} R(k, k)^(1/k) <= 3.41783
+    is immediate but informal (the existence of the limit remains open). The
+    threshold N is non-effective (proved via Filter.atTop bounds).
 
 review:
   status: "unreviewed"
+  notes: "No independent referee report is included."
