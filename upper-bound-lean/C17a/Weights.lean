@@ -14,12 +14,10 @@ section Weights
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- Maximality of `(X, Y)` among all subpairs `U ⊆ X, W ⊆ Y`. -/
 def IsMaxPair (G : SimpleGraph V) [DecidableRel G.Adj] (d τ β ρ σ : ℝ) (X Y : Finset V) : Prop :=
   ∀ U ⊆ X, ∀ W ⊆ Y, scorePhi G d τ β ρ σ U W ≤ scorePhi G d τ β ρ σ X Y
 
 omit [Fintype V] [DecidableEq V] in
-/-- Generalized Hölder bound for nonnegative `f` with `q > 1`. -/
 lemma sum_le_card_mul_lp {T : Finset V} {q : ℝ} (hq : 1 < q) {f : V → ℝ}
     (hf0 : ∀ x ∈ T, 0 ≤ f x) :
     ∑ x ∈ T, f x ≤ (T.card : ℝ) ^ (1 - 1 / q) * (∑ x ∈ T, f x ^ q) ^ (1 / q) := by
@@ -56,7 +54,6 @@ lemma scoreK_mono (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℝ) {ρ σ : �
   rw [heq]
   exact bilForm_le_scoreK G d hρ hσ hfX hgY
 
-/-- Passing to a maximal subpair with strictly positive maximizing weights. -/
 lemma exists_maximal_pos_weights (G : SimpleGraph V) [DecidableRel G.Adj] {d τ β ρ σ : ℝ}
     (hτ : 0 < τ) (hβ0 : 0 < β) (hβ1 : β < 1) (hρ : 0 < ρ) (hσ : 0 < σ)
     {X₀ Y₀ : Finset V} (hpos : 0 < scorePhi G d τ β ρ σ X₀ Y₀) :
@@ -158,7 +155,6 @@ lemma exists_maximal_pos_weights (G : SimpleGraph V) [DecidableRel G.Adj] {d τ 
   exact ⟨X, hXX₁.trans hX₁, Y, hY, hXne, hYne, hPhieq ▸ hphi_ge, hmaxX, f, hfX, g, hg,
     hbilX, fun i hi => (mem_filter.mp hi).2, hgpos⟩
 
-/-- Score upper bound `Φ(X, Y) ≤ |X|^w * |Y|` (when `d ≥ 0`). -/
 lemma scorePhi_le_card (G : SimpleGraph V) [DecidableRel G.Adj] {d w τ β ρ σ : ℝ}
     (hd0 : 0 ≤ d) (hw : 0 < w) (hτ : 0 < τ) (hwτ : w < τ) (hβ0 : 0 < β) (hβτ : 1 < β * τ)
     (hρ : ρ = τ / (τ - w)) (hσ : σ = β * τ / (β * τ - 1))
@@ -203,7 +199,6 @@ lemma scorePhi_le_card (G : SimpleGraph V) [DecidableRel G.Adj] {d w τ β ρ σ
       _ = (X.card : ℝ) ^ w * (Y.card : ℝ) := by rw [hYpow]
   · simp only [scorePhi, hne, ↓reduceIte]; positivity
 
-/-- Score lower bound `Φ(X, Y) ≥ |X|^w * |Y| * (p - d)^τ` when cross red density `≥ p`. -/
 lemma scorePhi_ge_of_density (G : SimpleGraph V) [DecidableRel G.Adj] {p d w τ β ρ σ : ℝ}
     (hτ : 0 < τ) (hwτ : w < τ) (hβ0 : 0 < β) (hβτ : 1 < β * τ)
     (hρ : ρ = τ / (τ - w)) (hσ : σ = β * τ / (β * τ - 1))
@@ -268,7 +263,6 @@ lemma scorePhi_ge_of_density (G : SimpleGraph V) [DecidableRel G.Adj] {p d w τ 
         mul_le_mul_of_nonneg_left hrpow (by positivity)
 
 omit [Fintype V] in
-/-- Discrete tail bound `∑_{y ∈ Y} ν_y * log(M * ν_y)_+ ≤ 1 / (1 - exp(-(1-β)))`. -/
 lemma weighted_log_tail_bound {Y : Finset V} {β : ℝ} (hβ1 : β < 1) {ν : V → ℝ}
     (hν0 : ∀ y ∈ Y, 0 ≤ ν y) (hνsum : ∑ y ∈ Y, ν y = 1)
     (htail : ∀ T ⊆ Y, T.Nonempty → ∑ y ∈ T, ν y ≤ ((T.card : ℝ) / (Y.card : ℝ)) ^ (1 - β)) :
@@ -349,7 +343,6 @@ lemma weighted_log_tail_bound {Y : Finset V} {β : ℝ} (hβ1 : β < 1) {ν : V 
     _ ≤ ∑ k ∈ range K, r ^ k := sum_le_sum htail_k
     _ ≤ 1 / (1 - r) := hgeom
 
-/-- Lemma `ub-weights` (i)-(iv): structural properties of a maximal positive-score pair. -/
 lemma maximal_pair_weights (G : SimpleGraph V) [DecidableRel G.Adj]
     {d w τ β ρ σ : ℝ} (hd0 : 0 < d) (hd1 : d ≤ 1)
     (hw : 0 < w) (hτ : 0 < τ) (hwτ : w < τ) (hβ0 : 0 < β) (hβ1 : β < 1) (hβτ : 1 < β * τ)
@@ -370,14 +363,10 @@ lemma maximal_pair_weights (G : SimpleGraph V) [DecidableRel G.Adj]
     let W : V → V → ℝ := fun i y => f i * g y * (edgeInd G i y - d) / K
     let η := 1 / (β * τ)
     let tbar := d * (1 - η / (1 - Real.exp (-(1 - β))))
-    -- Row/col sums
     (∀ i ∈ X, ∑ y ∈ Y, W i y = α i) ∧
     (∀ y ∈ Y, ∑ i ∈ X, W i y = ν y) ∧
-    -- (i) max row L1 norm ≤ δ
     (∀ i ∈ X, α i ≤ ∑ y ∈ Y, |W i y| ∧ ∑ y ∈ Y, |W i y| ≤ δ) ∧
-    -- (ii) ν(T) ≤ (|T|/M)^(1-β)
     (∀ T ⊆ Y, T.Nonempty → ∑ y ∈ T, ν y ≤ ((T.card : ℝ) / M) ^ (1 - β)) ∧
-    -- (iii) ν(Y ∩ N_R(i)) ≥ tbar^(1/(1-η))
     (∀ i ∈ X, tbar ^ (1 / (1 - η)) ≤ ∑ y ∈ Y.filter (G.Adj i), ν y) := by
   intro K Φ M δ α ν W η tbar
   have hρ1 : 1 < ρ := by rw [hρ, one_lt_div (sub_pos.mpr hwτ)]; linarith
@@ -523,7 +512,6 @@ lemma maximal_pair_weights (G : SimpleGraph V) [DecidableRel G.Adj]
     intro i hi
     have hηp : 0 < η := by dsimp [η]; positivity
     have hη1 : η < 1 := by dsimp [η]; exact (div_lt_one (by linarith)).mpr hβτ
-    -- Lower bound ∑_{y ∈ Y} g y ≥ M^η * (1 - η / (1 - exp(-(1-β))))
     have hg_low : M ^ η * (1 - η / (1 - Real.exp (-(1 - β)))) ≤ ∑ y ∈ Y, g y := by
       have hsum_eq : ∑ y ∈ Y, g y = M ^ η * ∑ y ∈ Y, ν y * Real.exp (-η * Real.log (M * ν y)) := by
         rw [mul_sum]; refine sum_congr rfl fun y hy => ?_
@@ -559,7 +547,6 @@ lemma maximal_pair_weights (G : SimpleGraph V) [DecidableRel G.Adj]
       have : η * ∑ y ∈ Y, ν y * max (Real.log (M * ν y)) 0 ≤ η / (1 - Real.exp (-(1 - β))) := by
         rw [div_eq_mul_one_div]; exact mul_le_mul_of_nonneg_left htail hηp.le
       linarith
-    -- Upper bound ∑_{y ∈ V_i} g y ≤ M^η * ν(V_i)^(1-η) ≤ M^η * ν(V_i)^(1-η)
     let Vi := Y.filter (G.Adj i)
     have hpos_row : d * ∑ y ∈ Y, g y ≤ ∑ y ∈ Vi, g y := by
       have hr := hrow i hi
@@ -601,7 +588,6 @@ lemma maximal_pair_weights (G : SimpleGraph V) [DecidableRel G.Adj]
   exact ⟨hrow, hcol, h_i, h_ii, h_iii⟩
 
 omit [Fintype V] in
-/-- Lemma `ub-weights` (iv): extracting a large dense column subset `Y₀ ⊆ Y`. -/
 lemma exists_dense_col_subset (G : SimpleGraph V) [DecidableRel G.Adj]
     {X Y : Finset V} (hX : X.Nonempty) (_hY : Y.Nonempty)
     {ν : V → ℝ} (hν0 : ∀ y ∈ Y, 0 ≤ ν y) (hνsum : ∑ y ∈ Y, ν y = 1)

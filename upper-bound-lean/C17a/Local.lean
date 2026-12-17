@@ -12,12 +12,10 @@ public import Mathlib.Tactic.Ring
 
 namespace C17a
 
-/-- KL-like divergence term `D_p(r)` appearing in the column-reweighted step. -/
 noncomputable def Dp (p r : ℝ) : ℝ :=
   (p + (1 - p) * r) * Real.log ((p + (1 - p) * r) / p) +
     (1 - p) * (1 - r) * Real.log (1 - r)
 
-/-- Continuous local balance function `E(q)` on `[0, 1]`. -/
 noncomputable def Efn (p w r A C q : ℝ) : ℝ :=
   r * (1 - q) * (Real.log (1 / p) - A - w * Real.log (1 - q)) +
     q * (Dp p r - C - w * Real.log q)
@@ -28,7 +26,6 @@ lemma Dp_zero (p : ℝ) (hp : 0 < p) : Dp p 0 = 0 := by
 lemma Dp_antitone_p {p m r : ℝ} (hp : 0 < p) (hpm : p ≤ m) (hr0 : 0 ≤ r) (hr1 : r < 1) :
     Dp m r ≤ Dp p r := by
   have h1r : 0 < 1 - r := sub_pos.mpr hr1
-  -- Show f(t) = Dp t r has f'(t) ≤ 0 on [p, m]
   have hderiv : ∀ t ∈ Set.Icc p m,
       HasDerivAt (fun t => Dp t r)
         ((1 - r) * Real.log ((t + (1 - t) * r) / t) - r / t * (1 - r) -
@@ -86,7 +83,6 @@ lemma Dp_antitone_p {p m r : ℝ} (hp : 0 < p) (hpm : p ≤ m) (hr0 : 0 ≤ r) (
       nlinarith
   exact hanti ⟨le_rfl, hpm⟩ ⟨hpm, le_rfl⟩ hpm
 
-/-- Helper: strict log upper bound `log (1 + u) ≤ u - u^2 / 2 + u^3 / 3` for `u ≥ 0`. -/
 lemma log_one_add_le_cubic {u : ℝ} (hu : 0 ≤ u) :
     Real.log (1 + u) ≤ u - u ^ 2 / 2 + u ^ 3 / 3 := by
   let g : ℝ → ℝ := fun x => x - x ^ 2 / 2 + x ^ 3 / 3 - Real.log (1 + x)
@@ -120,7 +116,6 @@ lemma log_one_add_le_cubic {u : ℝ} (hu : 0 ≤ u) :
   simp [g] at h0
   linarith
 
-/-- Helper: log lower bound `u - u^2 / 2 + u^3 / 3 - u^4 / 4 ≤ log (1 + u)` for `u ≥ 0`. -/
 lemma log_one_add_ge_quartic {u : ℝ} (hu : 0 ≤ u) :
     u - u ^ 2 / 2 + u ^ 3 / 3 - u ^ 4 / 4 ≤ Real.log (1 + u) := by
   let g : ℝ → ℝ := fun x => Real.log (1 + x) - (x - x ^ 2 / 2 + x ^ 3 / 3 - x ^ 4 / 4)
@@ -155,7 +150,6 @@ lemma log_one_add_ge_quartic {u : ℝ} (hu : 0 ≤ u) :
   simp [g] at h0
   linarith
 
-/-- Scalar sufficiency for `Efn ≤ 0` on `[s, 1]` (or `[0, 1]` when `r*z = w*(1-s)*(1-r)`). -/
 lemma Efn_nonpos_of_scalar {p w r A C s z q : ℝ}
     (hs0 : 0 < s) (hs1 : s < 1) (hr0 : 0 ≤ r) (hw : 0 < w)
     (hA : Real.log (1 / p) + w * Real.log (1 / (1 - s)) + s / (1 - s) * z ≤ A)
@@ -171,7 +165,6 @@ lemma Efn_nonpos_of_scalar {p w r A C s z q : ℝ}
     have h1 : 0 ≤ r * (1 - q) := mul_nonneg hr0 (sub_nonneg.mpr hq1)
     nlinarith
   refine hmono.trans ?_
-  -- Using elementary log inequality: -x * log(x / s) ≤ s - x (since log(s/x) ≤ s/x - 1)
   have hlog1 : ∀ x : ℝ, 0 ≤ x → -x * Real.log x ≤ -x * Real.log s + (s - x) := by
     intro x hx
     rcases eq_or_lt_of_le hx with rfl | hx0
@@ -235,7 +228,6 @@ lemma Efn_nonpos_unit {p w r A C s z q : ℝ}
   have : w * (1 - s) * (1 - r) / (1 - s) - w * (1 - r) = 0 := by field_simp; ring
   rw [this, mul_zero]
 
-/-- Explicit `exp` quadratic bound for `x ∈ [-M, M]`: `exp x ≤ 1 + x + exp M * x^2 / 2`. -/
 lemma exp_le_one_add_add_sq {x M : ℝ} (hx : |x| ≤ M) :
     Real.exp x ≤ 1 + x + Real.exp M * x ^ 2 / 2 := by
   have hM : 0 ≤ M := (abs_nonneg x).trans hx

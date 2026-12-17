@@ -6,25 +6,18 @@ public import C17a.Verifier
 
 namespace C17a
 
-/-- Precomputed row `(x, L1, L2, al, th)` at scale `SC = 2^50`. -/
 abbrev RowT := ℕ × ℕ × ℕ × ℕ × ℕ
 
-/-- Linear Ramsey bound `(a, b)` at scale `SC = 2^50`. -/
 abbrev LineT := ℕ × ℕ
 
-/-- Pair-bound verifier state `(w, A, C)` at scale `SC = 2^50`. -/
 abbrev StateT := ℕ × ℕ × ℕ
 
-/-- Per-row metadata `(jIdx, s, r0, w0, C0, wEnd, AEnd, CEnd)`. -/
 abbrev MetaT := ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ
 
-/-- One verified slice chunk `(rowIdx, startJ, count, stIn, stOut)`. -/
 abbrev ChunkT := ℕ × ℕ × ℕ × StateT × StateT
 
-/-- One split-interval segment `(y0, y1, kHi, kLo)` for `ramsey_of_split`. -/
 abbrev SegT := ℕ × ℕ × ℕ × ℕ
 
-/-- Split certificate `(oIdx, cap, segs)` proving one inner line `I_k`. -/
 abbrev SplitT := ℕ × ℕ × List SegT
 
 def dfltRow : RowT := (0, 0, 0, 0, 0)
@@ -38,7 +31,6 @@ private lemma getD_of_lt {α : Type*} {l : List α} {i : ℕ} {d : α} (h : i < 
 def getRow (rows : List RowT) (i : ℕ) : RowT := rows.getD i dfltRow
 def getLine (lines : List LineT) (i : ℕ) : LineT := lines.getD i dfltLine
 
-/-- Augmented pool containing all lines in `Js` and their color-swaps. -/
 def makePool (Js : List LineT) : List LineT :=
   Js ++ Js.map (fun L => (L.2, L.1))
 
@@ -56,18 +48,15 @@ lemma RowValid.mono {γ1 γ2 : ℝ} {row : RowT} (h : RowValid γ1 row) (hle : �
     RowValid γ2 row :=
   ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2.mono le_rfl le_rfl hle⟩
 
-/-- Check a single chunk `(rowIdx, startJ, count, stIn, stOut)` against `rows`. -/
 def checkChunk (rows : List RowT) (c : ChunkT) : Bool :=
   let row := getRow rows c.1
   runSlice (SC - row.1) row.2.1 ((rows.drop c.2.1).take c.2.2.1) c.2.2.2.1 == c.2.2.2.2
 
-/-- Indexed chunk checker for `allRange`. Out-of-range indices return `true`. -/
 def checkChunkAt (rows : List RowT) (chunks : List ChunkT) (k : ℕ) : Bool :=
   match Nat.ble chunks.length k with
   | true => true
   | false => checkChunk rows (chunks.getD k dfltChunk)
 
-/-- Combine two adjacent `allRange` subtrees without invoking the kernel reducer. -/
 lemma allRange_join {f : ℕ → Bool} {d i : ℕ}
     (h0 : allRange f d (2 * i) = true) (h1 : allRange f d (2 * i + 1) = true) :
     allRange f (d + 1) i = true := by
@@ -87,7 +76,6 @@ lemma allRange_chunks_sound {rows : List RowT} {chunks : List ChunkT} {d : ℕ}
   simp only [Nat.zero_mul, Nat.zero_add, checkChunkAt, hble, getD_of_lt hk] at h
   exact h
 
-/-- Consume leading chunks belonging to row `i`, verifying index bounds `< i` and state chaining. -/
 def consumeRow (i : ℕ) : StateT → List ChunkT → StateT × List ChunkT
   | st, [] => (st, [])
   | st, c :: rest =>
@@ -142,7 +130,6 @@ lemma consumeRow_sound {rows : List RowT} {i b : ℕ} {w0 γ : ℝ}
       exact ⟨hrest, hle1.trans hle2, hP2⟩
     · exact ⟨hcs, le_rfl, hP⟩
 
-/-- Verify metadata, row logs, initial bound, chunk chain, and final cut for consecutive rows starting at `i`. -/
 def checkRowRange (rows : List RowT) (pool : List LineT) (mu : ℕ) :
     ℕ → List MetaT → List ChunkT → Bool
   | _, [], _ => true
@@ -173,7 +160,6 @@ def checkRowRange (rows : List RowT) (pool : List LineT) (mu : ℕ) :
       else false
     else false
 
-/-- Public range-validity proposition proved independently by each certificate shard. -/
 def TableRangeValid (rows : List RowT) (pool : List LineT) (mu rStart rEnd : ℕ) : Prop :=
   ∀ γ : ℝ, 0 ≤ γ →
     (∀ L ∈ pool, IsRamseyExpBound (toR L.1) (toR L.2) γ) →
@@ -231,7 +217,6 @@ lemma checkRowRange_sound {rows : List RowT} {pool : List LineT} {mu : ℕ}
     intro j hj'
     exact htail j (by simp only [List.length_cons] at hj'; omega)
 
-/-- Single-call shard theorem combining `allRange` chunk check and `checkRowRange` link check. -/
 lemma shard_sound {rows : List RowT} {pool : List LineT} {metas : List MetaT}
     {chunks : List ChunkT} {mu d rStart rEnd : ℕ}
     (hmu : mu ≤ SC) (hlen : chunks.length ≤ 2 ^ d) (hend : rStart + metas.length = rEnd)
@@ -241,7 +226,6 @@ lemma shard_sound {rows : List RowT} {pool : List LineT} {metas : List MetaT}
   subst hend
   exact checkRowRange_sound hmu metas rStart chunks (allRange_chunks_sound hlen hc) hr
 
-/-- Verify an outer line `L = (aO, bO)` from a single row of its density table via `ramsey_of_density_peel`. -/
 def checkOuter (rows : List RowT) (lastIdx : ℕ) (L : LineT) : Bool :=
   if lastIdx < rows.length then
     let row := getRow rows lastIdx
@@ -264,7 +248,6 @@ lemma checkOuter_sound {rows : List RowT} {lastIdx : ℕ} {L : LineT} {γ : ℝ}
     have hdens := hv.2.2.2.2.mono (toR_mono hal) (toR_mono hth) le_rfl
     exact ramsey_of_density_peel (toR_pos hx0) (toR_lt_one hx1) (toR_nonneg L.2) hlog hγ hdens
 
-/-- Verify an integer-scaled affine endpoint inequality `a1*(SC-y) + b1*(SC+y) ≤ aI*(SC-y) + bI*(SC+y)`. -/
 def chkAff (a1 b1 aI bI y : ℕ) : Bool :=
   decide (a1 * (SC - y) + b1 * (SC + y) ≤ aI * (SC - y) + bI * (SC + y))
 
@@ -283,7 +266,6 @@ lemma chkAff_sound {a1 b1 aI bI y : ℕ} (hy : y ≤ SC) (hok : chkAff a1 b1 aI 
       (aI : ℝ) / SC * (1 - (y : ℝ) / SC) + (bI : ℝ) / SC * (1 + (y : ℝ) / SC) by
         have := SC_ne; field_simp]
 
-/-- Check consecutive split segments covering `[curY, cap]` (non-empty list). -/
 def checkSegs (rows : List RowT) (aI bI cap : ℕ) : ℕ → List SegT → Bool
   | _, [] => false
   | curY, seg :: rest =>
@@ -372,7 +354,6 @@ lemma checkSegs_sound {rows : List RowT} {aI bI cap : ℕ} {γ : ℝ}
           · exact hcur_ok
           · exact hrok s hsr
 
-/-- Check one inner line `L = (aI, bI)` via `ramsey_of_split`. -/
 def checkSplit (rows : List RowT) (linesO : List LineT) (L : LineT) (sp : SplitT) : Bool :=
   let oIdx := sp.1; let cap := sp.2.1; let segs := sp.2.2
   if decide (L.2 ≤ L.1 ∧ cap ≤ SC ∧ oIdx < linesO.length) then
@@ -420,7 +401,6 @@ lemma checkSplit_sound {rows : List RowT} {linesO : List LineT} {L : LineT} {sp 
         ((toR O.2 - toR O.1) - (toR L.2 - toR L.1)) * y := by ring
     linarith
 
-/-- Check a list of inner lines against their split certificates. -/
 def checkSplits (rows : List RowT) (linesO : List LineT) : List LineT → List SplitT → Bool
   | [], [] => true
   | L :: Lr, sp :: spr => checkSplit rows linesO L sp && checkSplits rows linesO Lr spr
@@ -442,7 +422,6 @@ lemma checkSplits_sound {rows : List RowT} {linesO : List LineT} {γ : ℝ}
     · exact checkSplit_sound hγ hrows hO hok.1
     · exact checkSplits_sound hγ hrows hO Lr spr hok.2 M hMr
 
-/-- Check the final diagonal bound at `x = SC / 2`: `al + th < logLo B_num B_den`. -/
 def checkFinal (rows : List RowT) (diagIdx bNum bDen : ℕ) : Bool :=
   if decide (diagIdx < rows.length ∧ 0 < bDen ∧ bDen < bNum) then
     let row := getRow rows diagIdx

@@ -6,7 +6,6 @@ public import C17a.LogArith
 
 namespace C17a
 
-/-- Interpret a `2^50`-scaled `Nat` as a real number. -/
 noncomputable def toR (n : ℕ) : ℝ := (n : ℝ) / (SC : ℝ)
 
 lemma toR_nonneg (n : ℕ) : 0 ≤ toR n := div_nonneg (Nat.cast_nonneg n) SC_pos.le
@@ -24,7 +23,6 @@ lemma toR_divUp_mul {a b : ℕ} : toR a * toR b ≤ toR (divUp (a * b) SC) := by
   calc (a : ℝ) / SC * ((b : ℝ) / SC) = (a : ℝ) * b / SC / SC := by ring
     _ ≤ (divUp (a * b) SC : ℝ) / SC := div_le_div_of_nonneg_right h SC_pos.le
 
-/-- Core divergence upper bound given precomputed integer log bounds `l1, l2`. -/
 def divHiWith (p r l1 l2 : ℕ) : ℕ :=
   let sp := Nat.sub SC p
   let v2 := Nat.add (Nat.mul p SC) (Nat.mul sp r)
@@ -34,7 +32,6 @@ def divHiWith (p r l1 l2 : ℕ) : ℕ :=
   | true => divUp (Nat.sub pos neg) 1267650600228229401496703205376
   | false => 0
 
-/-- Certified upper bound on `D_p(r)` at scale `SC`. -/
 def divHi (p r : ℕ) : ℕ :=
   divHiWith p r (logLH (p * SC + (SC - p) * r) (p * SC)).2 (logLH SC (SC - r)).1
 
@@ -101,13 +98,11 @@ lemma divHi_sound {p r : ℕ} (hp0 : 0 < p) (hp1 : p < SC) (hr1 : r < SC) :
   have h2 := (logLH_sound (a := SC) (b := SC - r) (Nat.sub_pos_of_lt hr1) (Nat.sub_le SC r)).1
   exact divHiWith_sound hp0 hp1 hr1 h1 h2
 
-/-- Core initial check with precomputed integer bounds `ls1, ls2, D`. -/
 def initCheckWith (p lp s r aI w C ls1 ls2 D : ℕ) : Bool :=
   decide (0 < p ∧ p < SC ∧ 0 < s ∧ s < SC ∧ 0 < r ∧ r < SC ∧ 0 < w ∧ 0 < C ∧
           lp * r * SC + w * (ls1 * r + s * (SC - r)) ≤ aI * r * SC ∧
           D * SC * SC + w * ls2 * SC ≤ C * SC * SC + w * (SC - s) * (SC - r))
 
-/-- Certified check for an initial pair bound `(w, aI, bI, C)` from `IsRamseyExpBound aI bI γ`. -/
 def initCheck (p lp s r aI w C : ℕ) : Bool :=
   if 0 < p ∧ p < SC ∧ 0 < s ∧ s < SC ∧ 0 < r ∧ r < SC ∧ 0 < w ∧ 0 < C then
     initCheckWith p lp s r aI w C (logLH SC (SC - s)).2 (logLH SC s).2 (divHi p r)
@@ -183,7 +178,6 @@ lemma initCheck_sound {p lp s r aI bI w C : ℕ} {γ : ℝ}
     (log_one_div_toR hs0 hs1.le)
     (divHi_sound hp0 hp1 hr1) hok' hJ
 
-/-- Heuristic Padé-(4,4) choice of `r ∈ [0, SC)` (untrusted; certified below). -/
 def pickR (p x zxPos : ℕ) : ℕ :=
   match Nat.ble zxPos 0 with
   | true => 0
@@ -209,11 +203,9 @@ def pickR (p x zxPos : ℕ) : ℕ :=
         | true => 1125899906841624
         | false => r
 
-/-- Helper guard for the nonnegative-`zxn` branch of `advCond`. -/
 def advCondPos (lhs1 rhs1 rz lim : ℕ) : Bool :=
   Nat.ble lhs1 (Nat.add rhs1 rz) && Nat.ble rz lim
 
-/-- Boolean soundness guard for a candidate new pair-bound state `(wn, An, Cn)` via direct `Nat` primitives. -/
 def advCond (lp x L1 L2 wn An Cn r D : ℕ) : Bool :=
   let sx := Nat.sub SC x
   let xsc := Nat.mul x SC
@@ -226,19 +218,15 @@ def advCond (lp x L1 L2 wn An Cn r D : ℕ) : Bool :=
       (Nat.mul (Nat.mul (Nat.mul wn sx) (Nat.sub SC r)) x))
     (Nat.ble (Nat.add lhs1 (Nat.mul r (Nat.mul sx (Nat.sub anN anP)))) rhs1)
 
-/-- Guarded state update given explicit candidate `(wn, An, Cn)`. -/
 def advStepCond (lp x L1 L2 w A C r D wn An Cn : ℕ) : ℕ × ℕ × ℕ :=
   cond (advCond lp x L1 L2 wn An Cn r D) (wn, An, Cn) (w, A, C)
 
-/-- Core self-certifying step given explicit integer candidates `(r, D, delta)`. -/
 def advStepWith (lp x L1 L2 al th w A C r D delta : ℕ) : ℕ × ℕ × ℕ :=
   advStepCond lp x L1 L2 w A C r D (Nat.add w delta) (Nat.add A (divUp (Nat.mul delta al) SC)) (Nat.add C (divUp (Nat.mul delta th) SC))
 
-/-- Positive-delta guard wrapper for `advStepWith`. -/
 def advStepNZ (lp x L1 L2 al th w A C r D delta : ℕ) : ℕ × ℕ × ℕ :=
   cond (Nat.ble delta 0) (w, A, C) (advStepWith lp x L1 L2 al th w A C r D delta)
 
-/-- Step given explicit `(r, zxPos, D)` after checking `r < SC`. -/
 def advStepRD (lp x L1 L2 al th w A C r zxPos D : ℕ) : ℕ × ℕ × ℕ :=
   let sx := Nat.sub SC x
   let xsc := Nat.mul x SC
@@ -250,11 +238,9 @@ def advStepRD (lp x L1 L2 al th w A C r zxPos D : ℕ) : ℕ × ℕ × ℕ :=
   cond (Nat.ble denP denN || Nat.ble numP numN) (w, A, C)
     (advStepNZ lp x L1 L2 al th w A C r D (Nat.div (Nat.sub numP numN) (Nat.sub denP denN)))
 
-/-- Step given explicit `(zxPos, r)` (keeps `pickR` and `divHi` opaque in soundness proofs). -/
 def advStepR (p lp x L1 L2 al th w A C zxPos r : ℕ) : ℕ × ℕ × ℕ :=
   cond (Nat.ble SC r) (w, A, C) (advStepRD lp x L1 L2 al th w A C r zxPos (divHi p r))
 
-/-- One self-certifying weight-increase step. Returns unchanged `(w, A, C)` if skipped/rejected. -/
 def advStep (p lp x L1 L2 al th w A C : ℕ) : ℕ × ℕ × ℕ :=
   let aPos := Nat.mul A SC
   let aNeg := Nat.add (Nat.mul lp SC) (Nat.mul w L1)
@@ -370,7 +356,6 @@ private lemma pair_ble_lt {α : Type*} {P : α → Prop} {u v : ℕ}
   · exact ha (Nat.lt_of_not_ge fun hle => by rw [Nat.ble_eq.mpr hle] at h; cases h)
   · exact hb
 
-/-- Pair-bound invariant bundled without projecting `st` until unpacked. -/
 def PairInv (p b : ℕ) (w0 γ : ℝ) (w : ℕ) (st : ℕ × ℕ × ℕ) : Prop :=
   w ≤ st.1 ∧ IsPairBound (toR p) (toR st.1) (toR st.2.1) (toR b) (toR st.2.2) ((1 + toR st.1 - w0) * γ)
 
@@ -456,17 +441,14 @@ lemma advStep_sound {p lp x L1 L2 al th w b A C : ℕ} {w0 γ : ℝ}
     PairInv p b w0 γ w (advStep p lp x L1 L2 al th w A C) :=
   advStepR_sound hp0 hp1 hx0 hx1 hw0 hγ hlp hL1 hL2 hP hH
 
-/-- Fold a single-step transition over a slice (abstracted to keep `advStep` opaque in proofs). -/
 def runSliceAux (step : (ℕ × ℕ × ℕ × ℕ × ℕ) → (ℕ × ℕ × ℕ) → (ℕ × ℕ × ℕ)) :
     List (ℕ × ℕ × ℕ × ℕ × ℕ) → ℕ × ℕ × ℕ → ℕ × ℕ × ℕ
   | [], st => st
   | row :: rest, st => runSliceAux step rest (step row st)
 
-/-- Run a list of `advStep` updates sequentially (used in short slices `≤ 32` for shallow recursion). -/
 def runSlice (p lp : ℕ) : List (ℕ × ℕ × ℕ × ℕ × ℕ) → ℕ × ℕ × ℕ → ℕ × ℕ × ℕ :=
   runSliceAux (fun row st => advStep p lp row.1 row.2.1 row.2.2.1 row.2.2.2.1 row.2.2.2.2 st.1 st.2.1 st.2.2)
 
-/-- Validity predicate for a precomputed row tuple `(x, L1, L2, al, th)` given excess `γ ≥ 0`. -/
 def RowValid (γ : ℝ) (row : ℕ × ℕ × ℕ × ℕ × ℕ) : Prop :=
   0 < row.1 ∧ row.1 < SC ∧
   row.2.1 = (logLH SC (SC - row.1)).2 ∧ row.2.2.1 = (logLH SC row.1).2 ∧
@@ -499,7 +481,6 @@ lemma runSlice_sound {p lp b : ℕ} {w0 γ : ℝ}
       (by rw [hr.2.2.2.1]; exact log_one_div_toR hr.1 hr.2.1.le)
       hP' hr.2.2.2.2) slice st hval hw0 hP
 
-/-- Cut check: `A / (1 + w) ≤ al`, `(b + C) / (1 + w) ≤ th`, and `1 - w0 / (1 + w) ≤ mu`. -/
 def cutCheck (b w0 w A C al th mu : ℕ) : Bool :=
   decide (A * SC ≤ al * (SC + w) ∧
           (b + C) * SC ≤ th * (SC + w) ∧
@@ -528,7 +509,6 @@ lemma cutCheck_sound {p b w0 w A C al th mu : ℕ} {γ : ℝ}
   refine (ub_density (toR_pos hw) hP).mono hAr hthr ?_
   rw [mul_div_right_comm]; exact mul_le_mul_of_nonneg_right hmur hγ
 
-/-- Balanced binary-tree boolean range checker (`2^d` indices starting at `i * 2^d`, depth `d`). -/
 def allRange (f : ℕ → Bool) : ℕ → ℕ → Bool
   | 0, i => f i
   | d + 1, i => allRange f d (2 * i) && allRange f d (2 * i + 1)

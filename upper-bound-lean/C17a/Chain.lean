@@ -10,21 +10,18 @@ namespace C17a
 open scoped BigOperators
 open Finset Filter Topology
 
-/-- Linear Ramsey exponent bound `log |S| ≤ a*k + b*l + γ*N + o(N)` uniformly for `1 ≤ k, l ≤ N`. -/
 def IsRamseyExpBound (a b γ : ℝ) : Prop :=
   ∀ ε > 0, ∀ᶠ N : ℕ in atTop,
     ∀ (n : ℕ) (G : SimpleGraph (Fin n)) (S : Finset (Fin n)) (k l : ℕ),
       1 ≤ k → k ≤ N → 1 ≤ l → l ≤ N → IsFreeSet G S k l → S.Nonempty →
       Real.log (S.card : ℝ) ≤ a * (k : ℝ) + b * (l : ℝ) + γ * (N : ℝ) + ε * (N : ℝ)
 
-/-- Linear Ramsey exponent bound at red density `≥ p`. -/
 def IsDensityExpBound (p α θ γ : ℝ) : Prop :=
   ∀ ε > 0, ∀ᶠ N : ℕ in atTop,
     ∀ (n : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (S : Finset (Fin n)) (k l : ℕ),
       1 ≤ k → k ≤ N → 1 ≤ l → l ≤ N → IsFreeSet G S k l → HasRedDensity G S p →
       Real.log (S.card : ℝ) ≤ α * (k : ℝ) + θ * (l : ℝ) + γ * (N : ℝ) + ε * (N : ℝ)
 
-/-- Pair bound `(w, A*k + b*l + C*t + γ*N)` at density `p`. -/
 def IsPairBound (p w A b C γ : ℝ) : Prop :=
   ∀ ξ : ℕ → ℝ, (∀ N, 0 ≤ ξ N) → Tendsto ξ atTop (nhds 0) →
   ∀ ε > 0, ∀ᶠ N : ℕ in atTop,
@@ -66,7 +63,6 @@ lemma IsRamseyExpBound.swap {a b γ : ℝ} (h : IsRamseyExpBound a b γ) :
   have := hN n Gᶜ S l k hl1 hlN hk1 hkN hfree' hSne
   linarith
 
-/-- Helper: `S.card < Nat.choose (k + l - 2) (k - 1)` for `(k, l)`-free sets (Erdős–Szekeres). -/
 lemma IsFreeSet.card_le_choose {V : Type*} [DecidableEq V] :
     ∀ s (G : SimpleGraph V) (S : Finset V) (k l : ℕ),
       k + l = s → 1 ≤ k → 1 ≤ l → IsFreeSet G S k l → S.card < Nat.choose (k + l - 2) (k - 1) := by
@@ -123,7 +119,6 @@ lemma IsFreeSet.card_le_choose {V : Type*} [DecidableEq V] :
     rw [show k + (l - 1) - 2 = k + l - 3 by omega] at hBc
     omega
 
-/-- Initial coarse Ramsey exponent bound `(log 2, log 2, 0)`. -/
 lemma ramsey_bound_log2 : IsRamseyExpBound (Real.log 2) (Real.log 2) 0 := by
   intro ε hε
   filter_upwards with N n G S k l hk1 _ hl1 _ hfree hSne
@@ -138,7 +133,6 @@ lemma ramsey_bound_log2 : IsRamseyExpBound (Real.log 2) (Real.log 2) 0 := by
   have : 0 ≤ ε * (N : ℝ) := by positivity
   linarith
 
-/-- Helper: `((N : ℝ) ^ (1/2)) * log N / N → 0`. -/
 lemma tendsto_sqrt_mul_log_div :
     Tendsto (fun N : ℕ => (N : ℝ) ^ (1 / 2 : ℝ) * Real.log (N : ℝ) / (N : ℝ)) atTop (nhds 0) := by
   have h1 : Tendsto (fun N : ℕ => (4 : ℝ) / (N : ℝ) ^ (1 / 4 : ℝ)) atTop (nhds 0) :=
@@ -157,7 +151,6 @@ lemma tendsto_sqrt_mul_log_div :
       rw [← Real.rpow_add hNp, ← Real.rpow_add hNp]; norm_num
     nlinarith [Real.rpow_pos_of_pos hNp (1 / 2 : ℝ), Real.rpow_pos_of_pos hNp (1 / 4 : ℝ)]
 
-/-- Reduction of `IsPairBound` to an inductive score bound `log Φ ≤ T + ε*(N + k + t)`. -/
 lemma pairBound_of_score_bound {p w A b C γ : ℝ} (hw : 0 < w)
     (hscore : ∀ ξ : ℕ → ℝ, (∀ N, 0 ≤ ξ N) → Tendsto ξ atTop (nhds 0) →
       ∀ ε > 0, ∀ᶠ N : ℕ in atTop,
@@ -217,7 +210,6 @@ lemma pairBound_of_score_bound {p w A b C γ : ℝ} (hw : 0 < w)
   have htN' : (t : ℝ) ≤ N := by exact_mod_cast htN
   nlinarith
 
-/-- Generic score induction covering both `lem:ub-initial` and `lem:ub-change`. -/
 lemma score_induct {p w x r A b C γ : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1) (hw : 0 < w)
     (hx0 : 0 ≤ x) (hx1 : x < 1) (hr0 : 0 ≤ r) (hr1 : r < 1) (hxr : 0 < x + r)
@@ -312,7 +304,6 @@ lemma score_induct {p w x r A b C γ : ℝ}
       rw [Nat.cast_sub ht1, Nat.cast_one] at hih
       linarith
 
-/-- Lemma `lem:ub-initial`. -/
 lemma ub_initial {p w r A b C γ : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1) (hw : 0 < w) (hC : 0 ≤ C) (hr0 : 0 < r) (hr1 : r < 1)
     (hJ : IsRamseyExpBound A b γ)
@@ -349,7 +340,6 @@ lemma ub_initial {p w r A b C γ : ℝ}
     refine ⟨v, hv, ?_⟩
     simp only [sub_zero]; exact sum_nonneg fun i _ => Real.rpow_nonneg (hf.1 i) _
 
-/-- Lemma `lem:ub-change`. -/
 lemma ub_change {p w0 A0 b0 C0 γ0 x α θ γ' Δ A C r : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1) (hw0 : 0 < w0) (hΔ : 0 < Δ)
     (hx0 : 0 < x) (hx1 : x < 1) (hr0 : 0 ≤ r) (hr1 : r < 1)
@@ -486,7 +476,6 @@ lemma ub_change {p w0 A0 b0 C0 γ0 x α θ γ' Δ A C r : ℝ}
     simp only [Φ, scorePhi, hfree.2.1, hfree.2.2.1, and_self, ↓reduceIte, max_eq_left hKp'.le]
     exact mul_pos (Real.rpow_pos_of_pos hMp _) (Real.rpow_pos_of_pos hKp' _)
   have hδp : 0 < δ := Real.rpow_pos_of_pos (div_pos hMp hΦp) _
-  -- Extract dense Y₀ ⊆ Y
   have hq0_eq : ∀ i ∈ X, tbar_f N ^ (1 / (1 - 1 / (β * τ))) ≤ ∑ y ∈ Y.filter (G.Adj i), g y ^ σ := by
     intro i hi; have h := h_iii i hi; dsimp only at h
     rwa [show 1 - β = e by dsimp [β, βf]; ring] at h
@@ -546,7 +535,6 @@ lemma ub_change {p w0 A0 b0 C0 γ0 x α θ γ' Δ A C r : ℝ}
     hδ_H.trans (Real.exp_le_exp.mpr (by dsimp [κ]; linarith only [hHval_nn]))
   refine ⟨hδ_κ, ?_⟩
   clear hPN hmax hKeq hKpos hΦp hU_le hδ_log hU_ge hP0_res hY₀log hdens' hY₀dens hY₀size hq0_eq h_ii h_iii
-  -- Without-replacement sampling with m* = ⌈exp(Hval + ε N / (4 Δ))⌉
   by_contra hno; push Not at hno
   let qstar := x - ψ N
   let E4 := Real.exp (Hval + (ε / (4 * Δ)) * (N : ℝ))
@@ -590,7 +578,6 @@ lemma ub_change {p w0 A0 b0 C0 γ0 x α θ γ' Δ A C r : ℝ}
   have : 0 < (ε / (8 * Δ)) * (N : ℝ) := by positivity
   linarith only [hcontra, this]
 
-/-- Lemma `lem:ub-density`. -/
 lemma ub_density {p w A b C γ : ℝ} (hw : 0 < w) (hP : IsPairBound p w A b C γ) :
     IsDensityExpBound p (A / (1 + w)) ((b + C) / (1 + w)) (γ / (1 + w)) := by
   intro ε hε
@@ -627,7 +614,6 @@ lemma ub_density {p w A b C γ : ℝ} (hw : 0 < w) (hP : IsPairBound p w A b C �
     nlinarith
   exact le_of_mul_le_mul_left htot h1w
 
-/-- Helper: peeling blue-high-degree vertices reduces a Ramsey bound to a density bound. -/
 lemma peel_blue {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     {xb : ℝ} (hxb0 : 0 < xb) (hxb1 : xb < 1) :
     ∀ (l : ℕ) (S : Finset V) (k : ℕ), 1 ≤ l → IsFreeSet G S k l → S.Nonempty →
@@ -711,7 +697,6 @@ lemma peel_blue {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.
       _ ≤ xb⁻¹ * (xb ^ (-(j : ℤ)) * ((T.card : ℝ) + xb / (1 - xb))) :=
           mul_le_mul_of_nonneg_left hTbound (inv_nonneg.mpr hxb0.le)
 
-/-- Density peeling gives a Ramsey exponent bound (with `k, l` swapped). -/
 lemma ramsey_of_density_peel {xb α θ γ : ℝ} (hxb0 : 0 < xb) (hxb1 : xb < 1)
     (hα : 0 ≤ α) (hθ : Real.log (1 / xb) ≤ θ) (hγ : 0 ≤ γ)
     (hD : IsDensityExpBound (1 - xb) α θ γ) :
@@ -765,7 +750,6 @@ lemma affine_le_of_endpoints {u v y0 y1 y : ℝ} (hy0 : y0 ≤ y) (hy1 : y ≤ y
     (h0 : u + v * y0 ≤ 0) (h1 : u + v * y1 ≤ 0) : u + v * y ≤ 0 := by
   by_cases hv : 0 ≤ v <;> nlinarith
 
-/-- Helper: `HasRedDensity G S p1 ∨ HasRedDensity Gᶜ S p2` when `2 ≤ |S|` and `p1 + p2 ≤ 1`. -/
 lemma hasRedDensity_or_compl {V : Type*} [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     [DecidableRel Gᶜ.Adj] {S : Finset V} (hS2 : 2 ≤ S.card) {p1 p2 : ℝ} (hp : p1 + p2 ≤ 1) :
     HasRedDensity G S p1 ∨ HasRedDensity Gᶜ S p2 := by
@@ -784,7 +768,6 @@ lemma hasRedDensity_or_compl {V : Type*} [DecidableEq V] (G : SimpleGraph V) [De
     have hnn : (0 : ℝ) ≤ ((S.card * (S.card - 1) : ℕ) : ℝ) := Nat.cast_nonneg _
     nlinarith
 
-/-- Finite-interval 2-sided split yielding `IsRamseyExpBound aI bI γ` (with `bI ≤ aI`, `0 ≤ bI`). -/
 lemma ramsey_of_split {aI bI γ cap : ℝ} (hb0 : 0 ≤ bI) (hab : bI ≤ aI) (hγ0 : 0 ≤ γ)
     (Otail : List (ℝ × ℝ))
     (hO : ∀ L ∈ Otail, IsRamseyExpBound L.1 L.2 γ)
@@ -861,7 +844,6 @@ lemma ramsey_of_split {aI bI γ cap : ℝ} (hb0 : 0 ≤ bI) (hab : bI ≤ aI) (h
     have hlk' : (l : ℝ) ≤ k := by exact_mod_cast hlk
     nlinarith
 
-/-- Elementary contraction: iterating `μ < 1` from `ramsey_bound_log2` eliminates `+ λ N`. -/
 lemma fixed_point_contraction {Js : List (ℝ × ℝ)} (hJs0 : ∀ J ∈ Js, 0 ≤ J.1 ∧ 0 ≤ J.2)
     {μ : ℝ} (hμ0 : 0 ≤ μ) (hμ1 : μ < 1)
     (hstep : ∀ lam : ℝ, 0 ≤ lam → (∀ J ∈ Js, IsRamseyExpBound J.1 J.2 lam) →
@@ -893,7 +875,6 @@ lemma fixed_point_contraction {Js : List (ℝ × ℝ)} (hJs0 : ∀ J ∈ Js, 0 �
   have := hN n G S k l hk1 hkN hl1 hlN hfree hSne
   nlinarith [show (0 : ℝ) ≤ N by positivity]
 
-/-- Final step: from a density-`1/2` bound `(α, θ)` with `α + θ < log B`, deduce `R(k, k) ≤ B^k` eventually. -/
 lemma diagonal_ramsey_of_density_half {α θ B : ℝ} (hB1 : 1 < B) (hlt : α + θ < Real.log B)
     (hD : IsDensityExpBound (1 / 2) α θ 0) :
     ∀ᶠ k : ℕ in atTop, ∀ (n : ℕ), B ^ k ≤ (n : ℝ) →

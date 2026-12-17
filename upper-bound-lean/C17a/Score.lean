@@ -17,8 +17,6 @@ section Score
 
 variable {V : Type*} [DecidableEq V]
 
-/-- A pair `(X, Y)` of disjoint nonempty vertex sets is `(k, l, t)`-free if `X ∪ Y` has no red
-    `K_k`, `Y` has no blue `K_l`, and `X` has no blue `K_t`. -/
 def IsFreePair (G : SimpleGraph V) (X Y : Finset V) (k l t : ℕ) : Prop :=
   Disjoint X Y ∧ X.Nonempty ∧ Y.Nonempty ∧
   (∀ s ⊆ X ∪ Y, ¬ G.IsNClique k s) ∧
@@ -99,7 +97,6 @@ lemma IsFreePair.blue_step {G : SimpleGraph V} [DecidableRel G.Adj] {X Y : Finse
     exact ⟨Ne.symm this.1.1, this.2⟩
   exact h.2.2.2.2.2 (insert v s) hsub hcl'
 
-/-- Nonnegative `L^q` unit sphere supported on `S`. -/
 def LpSphere (S : Finset V) (q : ℝ) : Set (V → ℝ) :=
   {f | (∀ i, 0 ≤ f i) ∧ (∀ i ∉ S, f i = 0) ∧ ∑ i ∈ S, f i ^ q = 1}
 
@@ -143,21 +140,17 @@ lemma LpSphere_nonempty {S : Finset V} (hS : S.Nonempty) {q : ℝ} (hq : 0 < q) 
   rw [← Real.rpow_mul hcard.le, show -(1 / q) * q = -1 by field_simp, Real.rpow_neg_one]
   exact mul_inv_cancel₀ hcard.ne'
 
-/-- Edge indicator `h_{iy}` (1 if red, 0 if blue). -/
 def edgeInd (G : SimpleGraph V) [DecidableRel G.Adj] (i y : V) : ℝ :=
   if G.Adj i y then 1 else 0
 
-/-- Bilinear form `∑_{i ∈ X, y ∈ Y} f_i g_y (h_{iy} - d)`. -/
 def bilForm (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℝ) (X Y : Finset V)
     (f g : V → ℝ) : ℝ :=
   ∑ i ∈ X, ∑ y ∈ Y, f i * g y * (edgeInd G i y - d)
 
-/-- `K(X, Y)` maximization score. -/
 noncomputable def scoreK (G : SimpleGraph V) [DecidableRel G.Adj] (d ρ σ : ℝ)
     (X Y : Finset V) : ℝ :=
   sSup ((fun fg : (V → ℝ) × (V → ℝ) => bilForm G d X Y fg.1 fg.2) '' (LpSphere X ρ ×ˢ LpSphere Y σ))
 
-/-- `Φ(X, Y) = |Y|^{1 - 1/β} (K(X, Y)_+)^τ` for nonempty `X, Y`, else `0`. -/
 noncomputable def scorePhi (G : SimpleGraph V) [DecidableRel G.Adj] (d τ β ρ σ : ℝ)
     (X Y : Finset V) : ℝ :=
   if X.Nonempty ∧ Y.Nonempty then
@@ -187,7 +180,6 @@ lemma bilForm_le_scoreK [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (d 
   le_csSup (((LpSphere_compact X hρ).prod (LpSphere_compact Y hσ)).image
     (bilForm_continuous G d X Y)).bddAbove ⟨(f, g), ⟨hf, hg⟩, rfl⟩
 
-/-- Scaling inequality: for arbitrary nonnegative `f, g` with positive `L^ρ, L^σ` norms on `X, Y`. -/
 lemma bilForm_le_scoreK_mul [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] (d : ℝ) {ρ σ : ℝ}
     (hρ : 0 < ρ) (hσ : 0 < σ) {X Y : Finset V} {f g : V → ℝ}
     (hf0 : ∀ i ∈ X, 0 ≤ f i) (hg0 : ∀ y ∈ Y, 0 ≤ g y) :
@@ -245,7 +237,6 @@ lemma bilForm_le_scoreK_mul [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
   exact mul_le_mul_of_nonneg_right (hle.trans (le_max_left _ _)) (mul_nonneg hap.le hbp.le)
 
 omit [DecidableEq V] in
-/-- First-order optimality on the nonnegative `L^q` unit sphere (via local extremum). -/
 lemma lp_sphere_foc {S : Finset V} {q : ℝ} (hq : 1 < q) {f s : V → ℝ}
     (hf : f ∈ LpSphere S q)
     (hmax : ∀ u ∈ LpSphere S q, ∑ i ∈ S, u i * s i ≤ ∑ i ∈ S, f i * s i)
@@ -256,8 +247,6 @@ lemma lp_sphere_foc {S : Finset V} {q : ℝ} (hq : 1 < q) {f s : V → ℝ}
   intro i₀ hi₀
   rcases eq_or_lt_of_le (hf.1 i₀) with hfi | hfi
   · rw [← hfi, zero_mul, Real.zero_rpow (by linarith : q ≠ 0), mul_zero]
-  -- Consider u_t with u_t(i₀) = f(i₀) + t, u_t(j) = f(j) for j ≠ i₀, normalized.
-  -- φ(t) = (K + t * s i₀) * (1 + (f i₀ + t)^q - f i₀^q)^(-1/q) attains a local max at t = 0.
   let φ : ℝ → ℝ := fun t => (K + t * s i₀) * (1 + (f i₀ + t) ^ q - f i₀ ^ q) ^ (-(1 / q))
   have hloc : IsLocalMax φ 0 := by
     change ∀ᶠ t in nhds 0, φ t ≤ φ 0

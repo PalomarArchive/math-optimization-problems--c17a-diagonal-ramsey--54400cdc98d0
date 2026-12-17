@@ -13,19 +13,15 @@ section Combinatorics
 
 variable {V : Type*} [DecidableEq V]
 
-/-- `IsFreeSet G S k l` means `S` has no red `K_k` and no blue `K_l`. -/
 def IsFreeSet (G : SimpleGraph V) (S : Finset V) (k l : ℕ) : Prop :=
   (∀ s ⊆ S, ¬ G.IsNClique k s) ∧ (∀ s ⊆ S, ¬ Gᶜ.IsNClique l s)
 
-/-- Ordered red edge count inside `S`. -/
 def redPairs (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) : ℝ :=
   ∑ u ∈ S.offDiag, edgeInd G u.1 u.2
 
-/-- `HasRedDensity G S p` means `S` has red density at least `p` (with `|S| ≥ 2`). -/
 def HasRedDensity (G : SimpleGraph V) [DecidableRel G.Adj] (S : Finset V) (p : ℝ) : Prop :=
   2 ≤ S.card ∧ p * ((S.card * (S.card - 1) : ℕ) : ℝ) ≤ redPairs G S
 
-/-- Without-replacement recursive expectation over `k`-element subsets of `R`. -/
 noncomputable def wrExp (α : V → ℝ) (F : Finset V → ℝ) : ℕ → Finset V → Finset V → ℝ
   | 0, _, T => F T
   | k + 1, R, T =>
@@ -292,8 +288,6 @@ lemma wrExp_pairs_le (G : SimpleGraph V) [DecidableRel G.Adj] (α : V → ℝ) (
     rw [div_le_iff₀ hsp, Nat.add_sub_cancel]
     exact hsum_le
 
-/-- Without-replacement sampling: if every blue neighbourhood has `α`-mass `≤ q*` and `m*δ < 1`,
-    then some `m`-subset `T ⊆ X` has red density `≥ 1 - q*/(1 - m*δ)`. -/
 lemma exists_dense_subset_of_blue_cap (G : SimpleGraph V) [DecidableRel G.Adj]
     {X : Finset V} {α : V → ℝ} {δ qstar : ℝ}
     (hα0 : ∀ x ∈ X, 0 ≤ α x) (hαδ : ∀ x ∈ X, α x ≤ δ) (hα1 : ∑ x ∈ X, α x = 1)
@@ -324,7 +318,6 @@ lemma exists_dense_subset_of_blue_cap (G : SimpleGraph V) [DecidableRel G.Adj]
     rw [sum_boole, ← Nat.cast_add, card_filter_add_card_filter_not]
   linarith
 
-/-- Balanced bipartition preserving red density. -/
 lemma exists_balanced_bipartition (G : SimpleGraph V) [DecidableRel G.Adj]
     {S : Finset V} {p : ℝ} (hd : HasRedDensity G S p) :
     ∃ X Y : Finset V, Disjoint X Y ∧ X ∪ Y = S ∧
@@ -337,7 +330,6 @@ lemma exists_balanced_bipartition (G : SimpleGraph V) [DecidableRel G.Adj]
   have hmn : m ≤ n := by omega
   let P := S.powersetCard m
   have hPne : P.Nonempty := powersetCard_nonempty.mpr hmn
-  -- Double counting ∑_{X ∈ P} ∑_{x ∈ X, y ∈ S \ X} h_{xy}
   have hcnt : ∀ u ∈ S.offDiag,
       (P.filter (fun X => u.1 ∈ X ∧ u.2 ∉ X)).card = Nat.choose (n - 2) (m - 1) := by
     rintro ⟨a, b⟩ hab
@@ -391,7 +383,6 @@ lemma exists_balanced_bipartition (G : SimpleGraph V) [DecidableRel G.Adj]
       (Nat.choose n m : ℝ) * (m : ℝ) * ((n - m : ℕ) : ℝ) := by
     have h1 : n * (n - 1) * Nat.choose (n - 2) (m - 1) = Nat.choose n m * m * (n - m) := by
       have c1 := Nat.add_one_mul_choose_eq (n - 1) (m - 1)
-      -- Use standard binomial identity: n * C(n-1, m-1) = m * C(n, m) and (n-1) * C(n-2, m-1) = (n-m) * C(n-1, m-1)
       rw [Nat.sub_add_cancel (by omega : 1 ≤ n), Nat.sub_add_cancel hm1] at c1
       have hsym1 : Nat.choose (n - 1) (m - 1) = Nat.choose (n - 1) (n - m) := by
         rw [← Nat.choose_symm (by omega : m - 1 ≤ n - 1)]; congr 1; omega

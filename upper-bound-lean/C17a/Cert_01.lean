@@ -1,6 +1,7 @@
 module
 
 public import C17a.Data
+import C17a.Cert_00
 
 namespace C17a
 

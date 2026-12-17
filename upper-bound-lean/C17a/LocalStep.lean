@@ -9,7 +9,6 @@ namespace C17a
 open scoped BigOperators
 open Finset Filter Topology
 
-/-- Elementary bound `z * (log z)^2 ≤ 4` for `z ∈ [0, 1]`. -/
 lemma mul_log_sq_le_four {z : ℝ} (hz0 : 0 ≤ z) (hz1 : z ≤ 1) :
     z * (Real.log z) ^ 2 ≤ 4 := by
   rcases eq_or_lt_of_le hz0 with rfl | hzp
@@ -27,7 +26,6 @@ lemma mul_log_sq_le_four {z : ℝ} (hz0 : 0 ≤ z) (hz1 : z ≤ 1) :
   rw [mul_pow, Real.sq_sqrt hzp.le, neg_sq] at h5
   nlinarith
 
-/-- Uniform quadratic Taylor bound for `z * exp((B - w * log z) / τ)` on `z ∈ [0, 1]`. -/
 lemma z_exp_taylor {z w B τ M : ℝ} (hz0 : 0 ≤ z) (hz1 : z ≤ 1) (hw : 0 < w)
     (hB : |B| ≤ M) (hτ : max 2 (2 * M + 4 * w) ≤ τ) :
     z ^ (1 - w / τ) * Real.exp (B / τ) ≤
@@ -134,7 +132,6 @@ lemma z_exp_taylor {z w B τ M : ℝ} (hz0 : 0 ≤ z) (hz1 : z ≤ 1) (hw : 0 < 
     linarith [show (Real.exp (w + 1) * (M ^ 2 + 4 * w ^ 2) + 8 * Real.exp 1 + 4 * (M + 2 * w)) / τ ^ 2 =
       Real.exp (w + 1) * (M ^ 2 + 4 * w ^ 2) / τ ^ 2 + 8 * Real.exp 1 / τ ^ 2 + 4 * (M + 2 * w) / τ ^ 2 by ring]
 
-/-- Uniform continuity of `Efn p w r A C` on `[0, 1]`. -/
 lemma Efn_uniformContinuousOn (p w r A C : ℝ) :
     UniformContinuousOn (fun q => Efn p w r A C q) (Set.Icc 0 1) := by
   refine isCompact_Icc.uniformContinuousOn_of_continuous ?_
@@ -150,7 +147,6 @@ lemma Efn_uniformContinuousOn (p w r A C : ℝ) :
     fun_prop
   exact hcont.continuousOn
 
-/-- Log moment bound for `S_L = (1 - m) (1 - r)^σ + m ((m + (1 - m) r)/m)^σ`. -/
 lemma log_reweight_bound {m r a σ KL : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1)
     (hr0 : 0 ≤ r) (hr1 : r < 1) (ha0 : 0 < a) (hσ : σ = 1 + a)
     (hKL1 : |Real.log (1 - r)| ≤ KL) (hKL2 : |Real.log ((m + (1 - m) * r) / m)| ≤ KL)
@@ -210,7 +206,6 @@ lemma log_reweight_bound {m r a σ KL : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1)
       (a / σ) * Dp m r + 1 / σ * (Real.exp 1 * a ^ 2 * KL ^ 2 / 2) := by ring
   linarith
 
-/-- Helper: `((N : ℝ) ^ (-c)) → 0` for `c > 0`. -/
 lemma tendsto_nat_rpow_neg {c : ℝ} (hc : 0 < c) :
     Tendsto (fun N : ℕ => (N : ℝ) ^ (-c)) atTop (nhds 0) := by
   exact (tendsto_rpow_neg_atTop hc).comp tendsto_natCast_atTop_atTop
@@ -514,7 +509,6 @@ private lemma local_step_combine {p w x r A C ε τ β σ q m δ p0 c_err γ0 KL
   rw [hc] at *; nlinarith only [hmain2, hγ_le1, hγ_pos, hc_pos]
 
 universe u in
-/-- Lemma `ub-local`: one deterministic vertex-removal step preserving score up to `exp(-A-ε)` or `exp(-C-ε)`. -/
 lemma local_step_phi {p w x r A C κ ε : ℝ}
     (hp0 : 0 < p) (hp1 : p < 1) (hw : 0 < w)
     (hx0 : 0 ≤ x) (hx1 : x < 1) (hr0 : 0 ≤ r) (hr1 : r < 1) (hxr : 0 < x + r)
@@ -544,10 +538,8 @@ lemma local_step_phi {p w x r A C κ ε : ℝ}
   have hγ0 : 0 < γ0 := lt_min (by norm_num) (by linarith)
   let c_err : ℝ := ε * γ0 / 8
   have hc_err : 0 < c_err := by positivity
-  -- Uniform continuity margin for Efn on [0, 1]
   have huc := Metric.uniformContinuousOn_iff.mp (Efn_uniformContinuousOn p w r A C) c_err hc_err
   obtain ⟨δE, hδE, hE_mod⟩ := huc
-  -- Lower margin for Dp(m, r) and log(1/m)
   have hDp_cont : ContinuousAt (fun t => Dp t r) p := by
     unfold Dp
     have hc1 : ContinuousAt (fun t => t + (1 - t) * r) p :=
@@ -568,7 +560,6 @@ lemma local_step_phi {p w x r A C κ ε : ℝ}
   have hp0_ge : p / 2 ≤ p0 := by dsimp [p0, δp]; linarith [min_le_left (p / 2) (min δD δL)]
   have hp0_pos : 0 < p0 := by linarith
   have hp0_lt : p0 < p := by dsimp [p0]; linarith
-  -- Asymptotic parameters
   let τf : ℕ → ℝ := fun N => (N : ℝ) ^ (1 / 2 : ℝ)
   let ef : ℕ → ℝ := fun N => (N : ℝ) ^ (-(1 / 8 : ℝ))
   let βf : ℕ → ℝ := fun N => 1 - ef N
@@ -624,7 +615,6 @@ lemma local_step_phi {p w x r A C κ ε : ℝ}
       simp only [sub_zero, inv_one] at hinv
       simpa [one_div] using hinv
     simpa using htbar_p.rpow hexp (Or.inl hp0.ne')
-  -- Constants for Taylor & reweight bounds
   let KL : ℝ := max |Real.log (1 - r)| (Real.log (2 / p))
   have hKL0 : 0 ≤ KL := le_max_of_le_left (abs_nonneg _)
   let MB : ℝ := |A + ε| + |C + ε| + 2 * (|Real.log (p / 2)| + |Dp (p / 2) r|) + 4 * c_err + 4

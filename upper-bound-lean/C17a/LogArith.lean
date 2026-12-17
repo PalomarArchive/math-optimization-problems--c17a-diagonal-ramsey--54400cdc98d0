@@ -6,13 +6,11 @@ public import C17a.Chain
 
 namespace C17a
 
-/-- Fixed-point scale `2^50`. -/
 def SC : ℕ := 1125899906842624
 
 lemma SC_pos : (0 : ℝ) < (SC : ℝ) := by unfold SC; norm_num
 lemma SC_ne : (SC : ℝ) ≠ 0 := SC_pos.ne'
 
-/-- Ceiling integer division `⌈a / b⌉` for `b > 0`. -/
 def divUp (a b : ℕ) : ℕ := Nat.div (Nat.sub (Nat.add a b) 1) b
 
 lemma div_le_divUp {a b : ℕ} (hb : 0 < b) : (a : ℝ) / (b : ℝ) ≤ (divUp a b : ℝ) := by
@@ -27,8 +25,6 @@ lemma div_le_divUp {a b : ℕ} (hb : 0 < b) : (a : ℝ) / (b : ℝ) ≤ (divUp a
 lemma nat_div_le_div (a b : ℕ) : ((a / b : ℕ) : ℝ) ≤ (a : ℝ) / (b : ℝ) :=
   Nat.cast_div_le
 
-/-- `atanh` finite-series bounds for `u ∈ [0, 1/2]`:
-    `∑_{k < n} 2 u^(2k+1)/(2k+1) ≤ log((1+u)/(1-u)) ≤ ∑_{k < n} 2 u^(2k+1)/(2k+1) + 4 u^(2n+1)/(2n+1)`. -/
 lemma log_atanh_bounds (n : ℕ) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) :
     (∑ k ∈ Finset.range n, 2 * u ^ (2 * k + 1) / (2 * k + 1 : ℕ)) ≤ Real.log ((1 + u) / (1 - u)) ∧
     Real.log ((1 + u) / (1 - u)) ≤
@@ -107,7 +103,6 @@ lemma log_atanh_bounds (n : ℕ) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1 / 2) :
       Finset.sum_eq_zero fun k _ => by simp
     dsimp only [g] at h0u; rw [add_zero, sub_zero, div_one, Real.log_one, hsum0, zero_pow (Nat.succ_ne_zero _), mul_zero, zero_div] at h0u; linarith
 
-/-- Exact integer checker for `lo / SC ≤ log((q + 1) / (q - 1)) ≤ hi / SC` (for `q ≥ 3`). -/
 def oddLcm : ℕ → ℕ
   | 0 => 1
   | k + 1 => Nat.lcm (oddLcm k) (2 * k + 1)
@@ -200,7 +195,6 @@ lemma chkLogConst_sound {q n lo hi : ℕ} (hq : 3 ≤ q) (hok : chkLogConst q n 
       rw [← add_div]; exact (div_le_div_iff₀ hDr SC_pos).mpr h1
     linarith [hseq ▸ hteq ▸ h2, hb.2]
 
--- 9 certified log constants at scale 2^50: ln(2) and ln(1 + 2^-j) for j = 1..8.
 def C_LN2 : ℕ := 780414346020669
 def C_L1  : ℕ := 456513127446916
 def C_L2  : ℕ := 251237303637201
@@ -222,7 +216,6 @@ lemma cert_log_consts :
     chkLogConst 257  4 C_L7  (C_L7  + 1) = true ∧
     chkLogConst 513  4 C_L8  (C_L8  + 1) = true := by decide +kernel
 
-/-- Reduce `a / b` by factors of `2` (up to `f` steps). -/
 def red2 : ℕ → ℕ → ℕ → ℕ → ℕ × ℕ × ℕ
   | 0, a, b, k => (a, b, k)
   | f + 1, a, b, k =>
@@ -256,7 +249,6 @@ lemma red2_spec (f a b k : ℕ) (hb : 0 < b) (hba : b ≤ a) :
           Real.log_mul two_ne_zero hbp.ne']
       ring
 
-/-- One CORDIC multiplicative reduction step by `(m + 1) / m`. -/
 def cstep (m a b : ℕ) : ℕ × ℕ × Bool :=
   if (m + 1) * b ≤ m * a then (m * a, (m + 1) * b, true) else (a, b, false)
 
@@ -285,7 +277,6 @@ lemma cstep_spec {m a b lo hi : ℕ} (hm : 0 < m) (hb : 0 < b) (hba : b ≤ a)
     rw [hdiff]; exact ⟨hlo, hhi⟩
   · exact ⟨hb, hba, fun hc => hc.elim, fun _ => ⟨rfl, rfl⟩⟩
 
-/-- One CORDIC reduction step accumulating `(a, b, lo, hi)` via direct `Nat` primitives. -/
 def cstepSt (m c : ℕ) (st : ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ × ℕ :=
   let a := st.1; let b := st.2.1; let lo := st.2.2.1; let hi := st.2.2.2
   let mb := Nat.mul (Nat.add m 1) b
@@ -294,7 +285,6 @@ def cstepSt (m c : ℕ) (st : ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ × �
   | true => (ma, mb, Nat.add lo c, Nat.add (Nat.add hi c) 1)
   | false => (a, b, lo, hi)
 
-/-- Three-term `atanh` tail evaluator for `logLH` via direct `Nat` primitives. -/
 def logLH_tail (st : ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ :=
   let a := st.1; let b := st.2.1; let lo := st.2.2.1; let hi := st.2.2.2
   match Nat.ble a (Nat.mul 2 b) with
@@ -315,12 +305,10 @@ def logLH_tail (st : ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ :=
   | false =>
     (lo, Nat.add hi (divUp (Nat.mul (Nat.sub a b) SC) b))
 
-/-- Eight-stage CORDIC reduction by `1 + 2^-j` (`j = 1..8`). -/
 def cordic8 (s0 : ℕ × ℕ × ℕ × ℕ) : ℕ × ℕ × ℕ × ℕ :=
   cstepSt 256 C_L8 (cstepSt 128 C_L7 (cstepSt 64 C_L6 (cstepSt 32 C_L5
     (cstepSt 16 C_L4 (cstepSt 8 C_L3 (cstepSt 4 C_L2 (cstepSt 2 C_L1 s0)))))))
 
-/-- Combined `logLo` and `logHi` for `a / b ≥ 1` (`b > 0`), returned at scale `SC = 2^50`. -/
 def logLH (a b : ℕ) : ℕ × ℕ :=
   let r0 := red2 16 a b 0
   logLH_tail (cordic8 (r0.1, r0.2.1, Nat.mul r0.2.2 C_LN2, Nat.mul r0.2.2 (Nat.add C_LN2 1)))
@@ -439,7 +427,6 @@ lemma atanh_tail_sound {a b : ℕ} (hb : 0 < b) (hba : b ≤ a) (ha2 : a ≤ 2 *
       show 2 * (u5h : ℝ) / 5 / SC = 2 * ((u5h : ℝ) / SC) / 5 by ring,
       show 4 * (u7h : ℝ) / 7 / SC = 4 * ((u7h : ℝ) / SC) / 7 by ring]
 
-/-- Helper propagating `lo/SC ≤ log(a0/b0) - log(a/b) ≤ hi/SC` across one `cstep`. -/
 lemma cstep_inv {m a b lo hi c : ℕ} {target : ℝ} (hm : 0 < m) (hb : 0 < b) (hba : b ≤ a)
     (hlo : (lo : ℝ) / SC + Real.log ((a : ℝ) / b) ≤ target)
     (hhi : target ≤ (hi : ℝ) / SC + Real.log ((a : ℝ) / b))
