@@ -2,15 +2,6 @@ MIT License
 
 Copyright (c) 2026 G. Du
 
-Portions of the score-recursion framework and analytic proof architecture adapt:
-  Qiyuan (Alex) Gu, "Diagonal Ramsey numbers: an upper bound of 3.4271^k and a
-  logarithmic second-order term in the lower bound" (Zenodo v5, 2026,
-  doi:10.5281/zenodo.25218092; companion repository at commit
-  30cf991dcd247924f1c3b4f7d0eb8bae53999f50, `diagonal-ramsey/paper`).
-  Upstream repository MIT copyright notice:
-  Copyright (c) 2026 FireflySentinel
-  (See THIRD_PARTY_NOTICES.md for the full upstream MIT license text.)
-
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
 in the Software without restriction, including without limitation the rights
